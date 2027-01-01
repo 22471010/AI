@@ -56,15 +56,32 @@ jobs:
           cache: true
 
       - name: Verify APK file
+        shell: bash
         run: |
-          test -s build/NeonRange.apk
-          unzip -t build/NeonRange.apk
+          echo "Files produced by Godot:"
+          find build -maxdepth 4 -type f -printf '%p (%s bytes)\n' || true
+          APK_PATH="$(find build -type f -name 'NeonRange.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::NeonRange.apk was not found in the Godot export directory."
+            exit 1
+          fi
+          if [ "$APK_PATH" != "build/NeonRange.apk" ]; then
+            cp "$APK_PATH" build/NeonRange.apk
+            APK_PATH="build/NeonRange.apk"
+          fi
+          test -s "$APK_PATH"
+          unzip -t "$APK_PATH"
           echo "APK size:"
-          du -h build/NeonRange.apk
+          du -h "$APK_PATH"
           echo "APK SHA-256:"
-          sha256sum build/NeonRange.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/NeonRange.apk | grep -E "package:|application-label:|sdkVersion:|targetSdkVersion:"
-
+          sha256sum "$APK_PATH"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt -print | sort -V | tail -n 1)"
+          if [ -z "$AAPT" ]; then
+            echo "::error::Android aapt tool was not found."
+            find "$ANDROID_HOME/build-tools" -maxdepth 3 -type f -print || true
+            exit 1
+          fi
+          "$AAPT" dump badging "$APK_PATH" | grep -E "package:|application-label:|sdkVersion:|targetSdkVersion:"
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
