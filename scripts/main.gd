@@ -284,6 +284,21 @@ func _spawn_targets() -> void:
 		orb.mesh = sphere_mesh
 		orb.material_override = orb_material
 		target.add_child(orb)
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.2
+		eye.mesh = eye_mesh
+		eye.material_override = orb_material
+		eye.position = Vector3(0.0, 0.0, -0.48)
+		target.add_child(eye)
+		for side in [-1.0, 1.0]:
+			var wing := MeshInstance3D.new()
+			var wing_mesh := BoxMesh.new()
+			wing_mesh.size = Vector3(0.75, 0.12, 0.28)
+			wing.mesh = wing_mesh
+			wing.material_override = ring_material
+			wing.position.x = side * 0.65
+			target.add_child(wing)
 
 		var halo := MeshInstance3D.new()
 		var halo_mesh := TorusMesh.new()
@@ -297,7 +312,7 @@ func _spawn_targets() -> void:
 		target.add_child(halo)
 
 		var label := Label3D.new()
-		label.text = "DATA NODE  %02d" % (index + 1)
+		label.text = "PATROL DRONE  %02d" % (index + 1)
 		label.position = Vector3(0.0, 1.18, 0.0)
 		label.font_size = 36
 		label.modulate = label_color
@@ -379,13 +394,13 @@ func _build_hud() -> void:
 	var button_width := clampf(viewport_size.x * 0.115, 112.0, 148.0)
 	var button_height := 82.0
 	scan_button = _make_action_button(
-		"SCAN",
+		"FIRE",
 		Vector2(viewport_size.x - button_width * 2.0 - 30.0, viewport_size.y - button_height - 22.0),
 		Vector2(button_width, button_height),
 		Color(0.02, 0.34, 0.48),
 		Color(0.2, 0.9, 1.0)
 	)
-	scan_button.pressed.connect(_scan)
+	scan_button.pressed.connect(_fire)
 	jump_button = _make_action_button(
 		"JUMP",
 		Vector2(viewport_size.x - button_width - 18.0, viewport_size.y - button_height - 22.0),
@@ -394,6 +409,10 @@ func _build_hud() -> void:
 		Color(0.6, 0.58, 1.0)
 	)
 	jump_button.pressed.connect(_request_jump)
+	blade_button = _make_action_button("BLADE", Vector2(viewport_size.x - button_width * 2.0 - 30.0, viewport_size.y - button_height * 2.0 - 32.0), Vector2(button_width, 58.0), Color(0.18, 0.1, 0.38), Color(0.72, 0.38, 1.0))
+	blade_button.pressed.connect(_melee)
+	skin_button = _make_action_button("SKIN", Vector2(viewport_size.x - button_width - 18.0, 24.0), Vector2(button_width, 48.0), Color(0.12, 0.14, 0.28), Color(0.7, 0.6, 1.0))
+	skin_button.pressed.connect(_cycle_skin)
 
 	if not OS.has_feature("android"):
 		hint.text = "WASD MOVE  /  MOUSE LOOK  /  SPACE JUMP  /  E SCAN"
