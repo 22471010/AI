@@ -33,7 +33,8 @@ var look_touch_index: int = -1
 var move_touch_origin: Vector2 = Vector2.ZERO
 var last_look_position: Vector2 = Vector2.ZERO
 var jump_requested: bool = false
-var scan_cooldown: float = 0.0\nvar fire_cooldown: float = 0.0\nvar blade_cooldown: float = 0.0
+var scan_cooldown: float = 0.0\nvar fire_cooldown: float = 0.0
+var blade_cooldown: float = 0.0\nvar blade_cooldown: float = 0.0
 var status_time: float = 0.0
 var score: int = 0
 
@@ -263,6 +264,10 @@ func _spawn_targets() -> void:
 		target.position = TARGET_POSITIONS[index]
 		target.set_meta("base_y", TARGET_POSITIONS[index].y)
 		target.set_meta("phase", float(index) * 0.91)
+		target.set_meta("origin", TARGET_POSITIONS[index])
+		target.set_meta("patrol_radius", 0.4 + float(index % 3) * 0.35)
+		target.set_meta("health", 3)
+		target.add_to_group("drones")
 
 		var collision := CollisionShape3D.new()
 		var sphere_shape := SphereShape3D.new()
@@ -467,7 +472,9 @@ func _process(delta: float) -> void:
 		if is_instance_valid(target):
 			var base_y := float(target.get_meta("base_y"))
 			var phase := float(target.get_meta("phase"))
-			target.position.y = base_y + sin(clock * 1.45 + phase) * 0.18
+			var origin: Vector3 = target.get_meta("origin", target.position)
+			var radius := 1.0 + float(target.get_meta("patrol_radius", 0.0))
+			target.position = origin + Vector3(cos(clock * 0.7 + phase) * radius, sin(clock * 1.5 + phase) * 0.35, sin(clock * 0.7 + phase) * radius)
 			target.rotate_y(delta * 0.72)
 
 
