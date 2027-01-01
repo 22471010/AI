@@ -34,7 +34,9 @@ var move_touch_origin: Vector2 = Vector2.ZERO
 var last_look_position: Vector2 = Vector2.ZERO
 var jump_requested: bool = false
 var scan_cooldown: float = 0.0\nvar fire_cooldown: float = 0.0
-var blade_cooldown: float = 0.0\nvar blade_cooldown: float = 0.0
+var blade_cooldown: float = 0.0
+var skin_index: int = 0\nvar blade_cooldown: float = 0.0
+var skin_index: int = 0
 var status_time: float = 0.0
 var score: int = 0
 
@@ -726,4 +728,9 @@ func _melee() -> void:
 		_set_status("ENERGY BLADE SWING", 0.6)
 
 func _cycle_skin() -> void:
-	_set_status("SKIN SELECTOR READY", 0.8)
+	skin_index = (skin_index + 1) % 4
+	var colors: Array[Color] = [Color(0.1, 0.8, 1.0), Color(0.72, 0.25, 1.0), Color(1.0, 0.35, 0.12), Color(0.2, 1.0, 0.48)]
+	var tint: Color = colors[skin_index]
+	if muzzle_flash != null:
+		muzzle_flash.material_override = _make_material(tint, 0.2, 0.18, tint, 3.0)
+	_set_status("ENERGY SKIN %d EQUIPPED" % (skin_index + 1), 0.9)
