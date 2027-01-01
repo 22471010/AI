@@ -24,6 +24,7 @@ var score_label: Label
 var status_label: Label
 var scan_button: Button
 var jump_button: Button
+var hud_layer: CanvasLayer
 
 var target_bodies: Array[StaticBody3D] = []
 var mobile_move: Vector2 = Vector2.ZERO
@@ -211,7 +212,7 @@ func _build_arena() -> void:
 			panel_position,
 			Vector3(3.0, 3.0, 0.45),
 			dark_material,
-			true
+			false
 		)
 		panel.rotation = panel_rotation
 		var panel_strip := _add_box(
@@ -305,6 +306,10 @@ func _spawn_targets() -> void:
 
 func _build_hud() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
+	hud_layer = CanvasLayer.new()
+	hud_layer.name = "HUDLayer"
+	hud_layer.layer = 10
+	add_child(hud_layer)
 
 	score_label = _make_hud_label(
 		"ScoreLabel",
@@ -354,7 +359,7 @@ func _build_hud() -> void:
 	pad_style.set_border_width_all(2)
 	pad_style.set_corner_radius_all(66)
 	pad.add_theme_stylebox_override("panel", pad_style)
-	add_child(pad)
+	hud_layer.add_child(pad)
 
 	var pad_label := Label.new()
 	pad_label.text = "MOVE"
@@ -364,7 +369,7 @@ func _build_hud() -> void:
 	pad_label.add_theme_font_size_override("font_size", 17)
 	pad_label.add_theme_color_override("font_color", Color(0.66, 0.91, 1.0))
 	pad_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(pad_label)
+	hud_layer.add_child(pad_label)
 
 	var button_width := clampf(viewport_size.x * 0.115, 112.0, 148.0)
 	var button_height := 82.0
@@ -409,7 +414,7 @@ func _make_hud_label(
 	label.add_theme_color_override("font_outline_color", Color(0.0, 0.02, 0.08, 0.9))
 	label.add_theme_constant_override("outline_size", 3)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(label)
+	hud_layer.add_child(label)
 	return label
 
 
@@ -444,7 +449,7 @@ func _make_action_button(
 	button.add_theme_stylebox_override("normal", normal_style)
 	button.add_theme_stylebox_override("hover", pressed_style)
 	button.add_theme_stylebox_override("pressed", pressed_style)
-	add_child(button)
+	hud_layer.add_child(button)
 	return button
 
 
