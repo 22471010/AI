@@ -624,3 +624,80 @@ func _set_status(message: String, duration: float) -> void:
 	if status_label != null:
 		status_label.text = message
 	status_time = duration
+
+
+func _build_weapon() -> void:
+	weapon_root = Node3D.new()
+	weapon_root.position = Vector3(0.28, -0.24, -0.55)
+	camera.add_child(weapon_root)
+	var body := _make_material(Color(0.04, 0.08, 0.16), 0.8, 0.25)
+	var glow := _make_material(Color(0.1, 0.8, 1.0), 0.2, 0.2, Color(0.1, 0.8, 1.0), 3.0)
+	_add_box(weapon_root, "EnergyCasterBody", Vector3.ZERO, Vector3(0.2, 0.16, 0.48), body, false)
+	_add_box(weapon_root, "EnergyCasterGlow", Vector3(0.11, 0.0, 0.0), Vector3(0.025, 0.09, 0.28), glow, false)
+	muzzle_flash = MeshInstance3D.new()
+	var flash := SphereMesh.new()
+	flash.radius = 0.12
+	muzzle_flash.mesh = flash
+	muzzle_flash.material_override = glow
+	muzzle_flash.position = Vector3(0.0, 0.0, -0.4)
+	muzzle_flash.visible = false
+	weapon_root.add_child(muzzle_flash)
+
+func _fire() -> void:
+	if fire_cooldown > 0.0 or camera == null:
+		return
+	fire_cooldown = 0.2
+	muzzle_flash.visible = true
+	var tween := create_tween()
+	tween.tween_interval(0.06)
+	tween.tween_callback(func(): muzzle_flash.visible = false)
+	var start := camera.global_position
+	var finish := start + (-camera.global_transform.basis.z * SCAN_RANGE)
+	var query := PhysicsRayQueryParameters3D.create(start, finish)
+	query.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		_set_status("ENERGY PULSE / NO CONTACT", 0.6)
+		return
+	var node := hit.get("collider") as Node
+	if node != null and node.is_in_group("drones"):
+		var hp := int(node.get_meta("health", 3)) - 1
+		node.set_meta("health", hp)
+		score += 25
+		if hp <= 0:
+			node.set_meta("health", 3)
+			var origin: Vector3 = node.get_meta("origin")
+			node.position = origin + Vector3(randf_range(-2.0, 2.0), 0.5, randf_range(-2.0, 2.0))
+			score += 75
+			_set_status("DRONE DISABLED / +100", 1.0)
+		else:
+			_set_status("DRONE HIT / %d LEFT" % hp, 0.7)
+		if score_label != null:
+			score_label.text = "SCORE  %05d" % score
+	else:
+		_set_status("ENERGY PULSE / SURFACE HIT", 0.6)
+
+func _melee() -> void:
+	if blade_cooldown > 0.0 or camera == null:
+		return
+	blade_cooldown = 0.5
+	var start := camera.global_position
+	var finish := start + (-camera.global_transform.basis.z * 4.0)
+	var query := PhysicsRayQueryParameters3D.create(start, finish)
+	query.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var node := hit.get("collider") as Node
+		if node != null and node.is_in_group("drones"):
+			var hp := int(node.get_meta("health", 3)) - 2
+			node.set_meta("health", hp)
+			if hp <= 0:
+				node.set_meta("health", 3)
+				var origin: Vector3 = node.get_meta("origin")
+				node.position = origin + Vector3(1.0, 0.5, -1.0)
+				score += 100
+				score_label.text = "SCORE  %05d" % score
+		_set_status("ENERGY BLADE SWING", 0.6)
+
+func _cycle_skin() -> void:
+	_set_status("SKIN SELECTOR READY", 0.8)
