@@ -33,10 +33,14 @@ var look_touch_index: int = -1
 var move_touch_origin: Vector2 = Vector2.ZERO
 var last_look_position: Vector2 = Vector2.ZERO
 var jump_requested: bool = false
-var scan_cooldown: float = 0.0\nvar fire_cooldown: float = 0.0
+var scan_cooldown: float = 0.0
+var fire_cooldown: float = 0.0
 var blade_cooldown: float = 0.0
-var skin_index: int = 0\nvar blade_cooldown: float = 0.0
 var skin_index: int = 0
+var blade_button: Button
+var skin_button: Button
+var weapon_root: Node3D
+var muzzle_flash: MeshInstance3D
 var status_time: float = 0.0
 var score: int = 0
 
@@ -46,6 +50,7 @@ func _ready() -> void:
 	_build_world()
 	_build_arena()
 	_create_player()
+	_build_weapon()
 	_spawn_targets()
 	_build_hud()
 	if not OS.has_feature("android"):
@@ -480,6 +485,10 @@ func _make_action_button(
 
 
 func _process(delta: float) -> void:
+	if fire_cooldown > 0.0:
+		fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	if blade_cooldown > 0.0:
+		blade_cooldown = maxf(0.0, blade_cooldown - delta)
 	if scan_cooldown > 0.0:
 		scan_cooldown = maxf(0.0, scan_cooldown - delta)
 
