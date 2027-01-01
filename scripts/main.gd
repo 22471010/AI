@@ -477,7 +477,7 @@ func _physics_process(delta: float) -> void:
 
 	var movement_axis := Vector2.ZERO
 	if OS.has_feature("android"):
-		movement_axis = Vector2(mobile_move.x, -mobile_move.y)
+		movement_axis = mobile_move
 	else:
 		if Input.is_key_pressed(KEY_A):
 			movement_axis.x -= 1.0
