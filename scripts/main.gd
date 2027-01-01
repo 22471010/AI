@@ -33,7 +33,7 @@ var look_touch_index: int = -1
 var move_touch_origin: Vector2 = Vector2.ZERO
 var last_look_position: Vector2 = Vector2.ZERO
 var jump_requested: bool = false
-var scan_cooldown: float = 0.0
+var scan_cooldown: float = 0.0\nvar fire_cooldown: float = 0.0\nvar blade_cooldown: float = 0.0
 var status_time: float = 0.0
 var score: int = 0
 
